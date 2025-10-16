@@ -105,8 +105,8 @@ const Login = () => {
 
               {/* Password Field */}
               <div className="space-y-2">
-                <Label htmlFor="password" className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-slate-500" />
+                <Label htmlFor="password" className="flex items-center gap-2 text-gray-700">
+                  <Lock className="w-4 h-4 text-gray-500" />
                   Password
                 </Label>
                 <div className="relative">
@@ -121,14 +121,14 @@ const Login = () => {
                         setErrors({ ...errors, password: '' })
                       }
                     }}
-                    className={errors.password ? 'border-red-500 focus-visible:ring-red-500/50 pr-10' : 'pr-10'}
+                    className={errors.password ? 'border-red-500 focus-visible:ring-red-500/50 pr-10 rounded-3xl bg-white' : 'pr-10 rounded-3xl bg-white border-gray-200 focus:border-gray-300 focus-visible:ring-gray-200'}
                     aria-invalid={!!errors.password}
                     disabled={isLoading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
                     disabled={isLoading}
                     tabIndex={-1}
                   >
@@ -151,16 +151,16 @@ const Login = () => {
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-2 focus:ring-primary/50 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-2 focus:ring-gray-200 cursor-pointer"
                     disabled={isLoading}
                   />
-                  <span className="text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200 transition-colors">
+                  <span className="text-gray-600 group-hover:text-gray-900 transition-colors">
                     Remember me
                   </span>
                 </label>
                 <a
                   href="#"
-                  className="text-primary hover:underline font-medium transition-colors"
+                  className="text-gray-900 hover:underline font-medium transition-colors"
                   tabIndex={isLoading ? -1 : 0}
                 >
                   Forgot password?
@@ -170,7 +170,7 @@ const Login = () => {
               {/* Submit Button */}
               <Button
                 type="submit"
-                className="w-full h-11 text-base font-semibold"
+                className="w-full h-11 text-base font-semibold bg-gray-900 hover:bg-gray-800 text-white border-0 rounded-3xl"
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -192,10 +192,10 @@ const Login = () => {
             {/* Divider */}
             <div className="relative w-full">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-200 dark:border-slate-800" />
+                <span className="w-full border-t border-gray-200" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white dark:bg-slate-950 px-2 text-slate-500">
+                <span className="bg-white px-2 text-gray-500">
                   Or continue with
                 </span>
               </div>
@@ -207,7 +207,7 @@ const Login = () => {
                 variant="outline"
                 type="button"
                 disabled={isLoading}
-                className="w-full"
+                className="w-full bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-3xl"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path
@@ -233,7 +233,7 @@ const Login = () => {
                 variant="outline"
                 type="button"
                 disabled={isLoading}
-                className="w-full"
+                className="w-full bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-3xl"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
@@ -243,11 +243,11 @@ const Login = () => {
             </div>
 
             {/* Sign Up Link */}
-            <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-center text-sm text-gray-600">
               Don't have an account?{' '}
               <a
                 href="#"
-                className="font-semibold text-primary hover:underline transition-colors"
+                className="font-semibold text-gray-900 hover:underline transition-colors"
                 tabIndex={isLoading ? -1 : 0}
               >
                 Sign up for free
@@ -257,13 +257,13 @@ const Login = () => {
         </Card>
 
         {/* Footer */}
-        <p className="text-center text-xs text-slate-500 dark:text-slate-500 mt-8">
+        <p className="text-center text-xs text-gray-500 mt-8">
           By signing in, you agree to our{' '}
-          <a href="#" className="underline hover:text-slate-700 dark:hover:text-slate-300">
+          <a href="#" className="underline hover:text-gray-700">
             Terms of Service
           </a>{' '}
           and{' '}
-          <a href="#" className="underline hover:text-slate-700 dark:hover:text-slate-300">
+          <a href="#" className="underline hover:text-gray-700">
             Privacy Policy
           </a>
         </p>
