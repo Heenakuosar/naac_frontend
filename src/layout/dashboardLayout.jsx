@@ -8,16 +8,16 @@ const MainLayout = () => {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
 
-//   useEffect(() => {
-//     console.log(
-//       "MainLayout mounted",
-//       user,
-//       localStorage.getItem("access_token")
-//     );
-//     if (!localStorage.getItem("access_token")) {
-//       navigate("/login");
-//     }
-//   }, [user]);
+  useEffect(() => {
+    console.log(
+      "MainLayout mounted",
+      user,
+      localStorage.getItem("access_token")
+    );
+    if (!localStorage.getItem("access_token")) {
+      navigate("/login");
+    }
+  }, [user]);
   return (
     <div className="bg-white flex flex-row gap-4 h-screen overflow-hidden">
       <Sidebar />

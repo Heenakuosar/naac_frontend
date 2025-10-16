@@ -1,53 +1,85 @@
-import React, { useState } from 'react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
-import { Mail, Lock, Eye, EyeOff, LogIn, Loader2 } from 'lucide-react'
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Mail, Lock, Eye, EyeOff, LogIn, Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
+import AuthService from "@/service/authService";
+import { useDispatch } from "react-redux";
+import { login } from "@/redux/slices/authSlice";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [errors, setErrors] = useState({})
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const validateForm = () => {
-    const newErrors = {}
-    
+    const newErrors = {};
+
     if (!email) {
-      newErrors.email = 'Email is required'
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = 'Please enter a valid email'
+      newErrors.email = "Please enter a valid email";
     }
-    
+
     if (!password) {
-      newErrors.password = 'Password is required'
+      newErrors.password = "Password is required";
     } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters'
+      newErrors.password = "Password must be at least 6 characters";
     }
-    
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!validateForm()) {
-      return
+      return;
     }
 
-    setIsLoading(true)
-    
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Login attempt:', { email, password })
-      setIsLoading(false)
-      // Add your authentication logic here
-    }, 1500)
-  }
+    setIsLoading(true);
+    try {
+      const payload = {
+        email,
+        password,
+      };
+      const response = await AuthService.Login(payload);
+      if (response?.status === 200) {
+        toast.success("Login successful!");
+        localStorage.setItem("access_token", response.data.data?.token);
+        localStorage.setItem("user", JSON.stringify(response.data.data?.user));
+        dispatch(login(response.data.data?.user));
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      console.error("Login failed", error);
+      toast.error("Login failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    if (localStorage.getItem("access_token")) {
+      // navigate to dashboard
+      navigate("/dashboard");
+    }
+  }, []);
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-md">
@@ -59,9 +91,7 @@ const Login = () => {
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Welcome Back
           </h1>
-          <p className="text-gray-600">
-            Sign in to your account to continue
-          </p>
+          <p className="text-gray-600">Sign in to your account to continue</p>
         </div>
 
         {/* Login Card */}
@@ -72,12 +102,15 @@ const Login = () => {
               Enter your credentials to access your account
             </CardDescription>
           </CardHeader>
-          
+
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email Field */}
               <div className="space-y-2">
-                <Label htmlFor="email" className="flex items-center gap-2 text-gray-700">
+                <Label
+                  htmlFor="email"
+                  className="flex items-center gap-2 text-gray-700"
+                >
                   <Mail className="w-4 h-4 text-gray-500" />
                   Email Address
                 </Label>
@@ -87,12 +120,16 @@ const Login = () => {
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => {
-                    setEmail(e.target.value)
+                    setEmail(e.target.value);
                     if (errors.email) {
-                      setErrors({ ...errors, email: '' })
+                      setErrors({ ...errors, email: "" });
                     }
                   }}
-                  className={errors.email ? 'border-red-500 focus-visible:ring-red-500/50 rounded-3xl bg-white' : 'rounded-3xl bg-white border-gray-200 focus:border-gray-300 focus-visible:ring-gray-200'}
+                  className={
+                    errors.email
+                      ? "border-red-500 focus-visible:ring-red-500/50 rounded-3xl bg-white"
+                      : "rounded-3xl bg-white border-gray-200 focus:border-gray-300 focus-visible:ring-gray-200"
+                  }
                   aria-invalid={!!errors.email}
                   disabled={isLoading}
                 />
@@ -105,23 +142,30 @@ const Login = () => {
 
               {/* Password Field */}
               <div className="space-y-2">
-                <Label htmlFor="password" className="flex items-center gap-2 text-gray-700">
+                <Label
+                  htmlFor="password"
+                  className="flex items-center gap-2 text-gray-700"
+                >
                   <Lock className="w-4 h-4 text-gray-500" />
                   Password
                 </Label>
                 <div className="relative">
                   <Input
                     id="password"
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => {
-                      setPassword(e.target.value)
+                      setPassword(e.target.value);
                       if (errors.password) {
-                        setErrors({ ...errors, password: '' })
+                        setErrors({ ...errors, password: "" });
                       }
                     }}
-                    className={errors.password ? 'border-red-500 focus-visible:ring-red-500/50 pr-10 rounded-3xl bg-white' : 'pr-10 rounded-3xl bg-white border-gray-200 focus:border-gray-300 focus-visible:ring-gray-200'}
+                    className={
+                      errors.password
+                        ? "border-red-500 focus-visible:ring-red-500/50 pr-10 rounded-3xl bg-white"
+                        : "pr-10 rounded-3xl bg-white border-gray-200 focus:border-gray-300 focus-visible:ring-gray-200"
+                    }
                     aria-invalid={!!errors.password}
                     disabled={isLoading}
                   />
@@ -235,7 +279,11 @@ const Login = () => {
                 disabled={isLoading}
                 className="w-full bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-3xl"
               >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
                 </svg>
                 GitHub
@@ -244,7 +292,7 @@ const Login = () => {
 
             {/* Sign Up Link */}
             <p className="text-center text-sm text-gray-600">
-              Don't have an account?{' '}
+              Don't have an account?{" "}
               <a
                 href="#"
                 className="font-semibold text-gray-900 hover:underline transition-colors"
@@ -258,18 +306,18 @@ const Login = () => {
 
         {/* Footer */}
         <p className="text-center text-xs text-gray-500 mt-8">
-          By signing in, you agree to our{' '}
+          By signing in, you agree to our{" "}
           <a href="#" className="underline hover:text-gray-700">
             Terms of Service
-          </a>{' '}
-          and{' '}
+          </a>{" "}
+          and{" "}
           <a href="#" className="underline hover:text-gray-700">
             Privacy Policy
           </a>
         </p>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Login
+export default Login;
